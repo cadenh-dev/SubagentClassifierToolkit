@@ -116,6 +116,17 @@ class KickoffTests(unittest.TestCase):
         self.assertNotIn("Announcement:", text)
         self.assertNotIn("planner", text)
 
+    def test_brief_survives_cp1252_stdout(self):
+        self.set_role()
+        env = dict(self.env, PYTHONIOENCODING="cp1252")
+        result = subprocess.run([sys.executable, str(SCRIPT), "brief", "--repo", str(self.repo)], env=env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Role: planner", result.stdout)
+
+    def test_global_rules_include_windows_python_fallback(self):
+        text = (ROOT / ".opencode/skills/session-kickoff/assets/global-rules.md").read_text()
+        self.assertIn("py -3", text)
+
     def test_brief_content_and_line_limit(self):
         self.set_role()
         text = self.run_cli("brief", "--repo", self.repo).stdout
