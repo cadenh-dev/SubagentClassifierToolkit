@@ -28,19 +28,20 @@ class KickoffTests(unittest.TestCase):
     def set_role(self, preset="planner", *extra, repo=None):
         return self.run_cli("set", "--preset", preset, "--repo", repo or self.repo, *extra)
 
-    def test_presets_schema_and_default(self):
+    def test_presets_schema_and_no_default(self):
         data = json.loads(PRESETS.read_text())
         self.assertEqual(data["schema_version"], 1)
-        self.assertEqual(data["default"], "planner")
+        self.assertIsNone(data["default"])
 
     def test_each_preset_required_fields(self):
         for item in json.loads(PRESETS.read_text())["presets"]:
             for key in ("id", "summary", "main_agent", "delegation", "policies"):
                 self.assertIn(key, item)
 
-    def test_show_builtin_source(self):
+    def test_show_no_role_source(self):
         out = json.loads(self.run_cli("show", "--repo", self.repo).stdout)
-        self.assertEqual((out["role"]["id"], out["source"]), ("planner", "builtin"))
+        self.assertIsNone(out["role"])
+        self.assertEqual(out["source"], "none")
 
     def test_show_global_source(self):
         global_file = self.root / "roles.json"
@@ -109,7 +110,14 @@ class KickoffTests(unittest.TestCase):
         self.set_role("planner", "--agents-md")
         self.assertEqual((self.repo / "AGENTS.md").read_bytes(), before)
 
+    def test_brief_without_role_is_neutral(self):
+        text = self.run_cli("brief", "--repo", self.repo).stdout
+        self.assertIn("Role: none", text)
+        self.assertNotIn("Announcement:", text)
+        self.assertNotIn("planner", text)
+
     def test_brief_content_and_line_limit(self):
+        self.set_role()
         text = self.run_cli("brief", "--repo", self.repo).stdout
         self.assertIn("Role: planner", text)
         self.assertIn("implementation → codex:gpt-6-luna", text)
@@ -122,11 +130,12 @@ class KickoffTests(unittest.TestCase):
         self.assertIn("ignore_cost=true", self.run_cli("brief", "--repo", self.repo).stdout)
 
     def test_brief_includes_every_policy_and_short_announcement(self):
+        self.set_role()
         text = self.run_cli("brief", "--repo", self.repo).stdout
         self.assertIn('on_provider_limit="wait-and-reschedule"', text)
         self.assertIn("do not switch providers unasked", text)
         announcement = next(line for line in text.splitlines() if line.startswith("Announcement:"))
-        self.assertIn("built-in default", announcement)
+        self.assertIn("project default", announcement)
         self.assertLess(len(announcement), 160)
 
     def test_onboard_done_and_undone(self):
@@ -138,11 +147,18 @@ class KickoffTests(unittest.TestCase):
         self.assertTrue(result[3]["done"])
         self.assertTrue(result[4]["done"])
 
+    def test_check_no_role_is_clean(self):
+        result = self.run_cli("check", "--repo", self.repo, "--capabilities", CAPS)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("no role configured", result.stdout)
+
     def test_check_gemini_present(self):
+        self.set_role()
         result = self.run_cli("check", "--repo", self.repo, "--capabilities", CAPS)
         self.assertEqual(result.returncode, 0)
 
     def test_check_missing_provider_warning_and_strict(self):
+        self.set_role()
         caps = json.loads(CAPS.read_text()); caps["providers"] = [p for p in caps["providers"] if p["providerInstanceId"] != "antigravity"]
         path = self.root / "caps.json"; path.write_text(json.dumps(caps))
         self.assertEqual(self.run_cli("check", "--repo", self.repo, "--capabilities", path).returncode, 0)
@@ -150,6 +166,7 @@ class KickoffTests(unittest.TestCase):
         self.assertEqual(strict.returncode, 1); self.assertIn("warning", strict.stderr)
 
     def test_check_disabled_provider_warning(self):
+        self.set_role()
         caps = json.loads(CAPS.read_text())
         for provider in caps["providers"]:
             if provider["providerInstanceId"] == "antigravity": provider["canRunChildTask"] = False

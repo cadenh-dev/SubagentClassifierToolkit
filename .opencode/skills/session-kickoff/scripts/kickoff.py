@@ -74,14 +74,13 @@ def validate_role(role: dict[str, Any]) -> None:
 
 
 def resolve(repo: Path, global_file: str | None) -> dict[str, Any]:
-    data = presets()
     project = repo / ".agent-role.json"
     if project.is_file():
         role, source = role_file(project), "project"
     elif global_path(global_file).is_file():
         role, source = role_file(global_path(global_file)), "global"
     else:
-        role, source = data["presets"][0], "builtin"
+        role, source = None, "none"
     return {"source": source, "role": role}
 
 
@@ -143,6 +142,12 @@ def save_role(role: dict[str, Any], path: Path) -> None:
 
 def brief_text(resolved: dict[str, Any]) -> str:
     role, source = resolved["role"], resolved["source"]
+    if role is None:
+        return "\n".join([
+            "Role: none (no project or device role configured).",
+            "Use the harness's normal behavior. Do not adopt a role or announce one.",
+            "Set a role with the session-kickoff skill: kickoff.py set --preset <id> --scope project|global.",
+        ])
     name = role["id"]
     does = ", ".join(role["main_agent"].get("does", []))
     nots = ", ".join(role["main_agent"].get("does_not", [])) or "nothing specified"
@@ -160,7 +165,7 @@ def brief_text(resolved: dict[str, Any]) -> str:
         rows.append(f"- {key}={json.dumps(value)}")
     rows.extend(f"- {item}" for item in policies.get("acceptance_checklist", []))
     rows.extend(f"- {policies[key]}" for key in sorted(policies) if key.endswith("_notes"))
-    label = {"project": "project default", "global": "your default", "builtin": "built-in default"}.get(source, source)
+    label = {"project": "project default", "global": "your default"}.get(source, source)
     announcement = f"Role: {name} ({label}) — {role.get('summary', does).rstrip('.')}. Change it with the session-kickoff skill."
     rows.append(f"Announcement: {announcement}")
     return "\n".join(rows)
@@ -219,6 +224,9 @@ def main() -> int:
             out = {"checklist": items} if args.json else "\n".join(f"{'[x]' if x['done'] else '[ ]'} {x['step']}: {x['command']}" for x in items)
         elif args.command == "check":
             active = resolve(Path(args.repo).resolve(), None)["role"]
+            if active is None:
+                print("no role configured")
+                return 0
             caps = read_json(Path(args.capabilities)); providers = caps.get("providers", [])
             issues = []
             for role, target in active.get("delegation", {}).items():

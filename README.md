@@ -14,7 +14,7 @@ Eleven skills ship in the box:
 - [`secret-preflight`](.opencode/skills/secret-preflight/) — checks required credentials are available without reading values; scans tracked files for leaked secrets.
 - [`compat-matrix`](.opencode/skills/compat-matrix/) — joins live provider capabilities with sourced model constraints and filters eligible targets.
 - [`offpeak-scheduler`](.opencode/skills/offpeak-scheduler/) — runs DeepSeek work only in DeepSeek's off-peak (discounted) hours and defers it otherwise, with no polling.
-- [`session-kickoff`](.opencode/skills/session-kickoff/) — gives the main agent a role at thread start (planner, builder, reviewer, solo), saves it per project, and supplies the start-of-thread rule.
+- [`session-kickoff`](.opencode/skills/session-kickoff/) — gives the main agent an opt-in role (planner, builder, reviewer, solo), saves it per project or device, and supplies the start-of-thread rule. With no saved role, threads keep the harness default.
 
 The main skill is [`.opencode/skills/subagent-orchestrator/`](.opencode/skills/subagent-orchestrator/). It is not just a prompt that prints a model name. It is an operating procedure for:
 
@@ -275,12 +275,12 @@ Thread and project roles:
 
 ```bash
 python3 .opencode/skills/session-kickoff/scripts/kickoff.py set --preset planner --repo . --agents-md
-python3 .opencode/skills/session-kickoff/scripts/kickoff.py brief --repo .      # what the main agent adopts
+python3 .opencode/skills/session-kickoff/scripts/kickoff.py brief --repo .      # role to adopt, if one is saved
 python3 .opencode/skills/session-kickoff/scripts/kickoff.py onboard --repo .    # new-project checklist
 python3 .opencode/skills/session-kickoff/scripts/kickoff.py install-rules --file ~/.claude/CLAUDE.md
 ```
 
-Resolution order: `<repo>/.agent-role.json` > `~/.config/agent-role/default.json` > built-in `planner`. `install-rules` manages only its marked block in a global instruction file.
+Resolution order: `<repo>/.agent-role.json` > `~/.config/agent-role/default.json` > no role. A thread with no saved role keeps the harness default; no preset is applied implicitly. `install-rules` manages only its marked block in a global instruction file.
 
 The compatibility matrix's local data (`data/constraints.json`) is web research marked `verified: false`; live capabilities always win. Run `compat_matrix.py stale` to list entries that need a human re-check.
 
