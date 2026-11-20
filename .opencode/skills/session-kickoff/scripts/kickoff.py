@@ -185,7 +185,20 @@ def onboard(repo: Path) -> list[dict[str, Any]]:
     return [{"step": label, "command": command, "done": bool(done)} for label, command, done in checks]
 
 
+def configure_output() -> None:
+    """Avoid Windows console codec failures on the non-ASCII brief text."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
+
+
 def main() -> int:
+    configure_output()
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("presets"); p.add_argument("--json", action="store_true")
