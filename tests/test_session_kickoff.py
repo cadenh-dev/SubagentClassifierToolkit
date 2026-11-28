@@ -132,7 +132,7 @@ class KickoffTests(unittest.TestCase):
         text = self.run_cli("brief", "--repo", self.repo).stdout
         self.assertIn("Role: planner", text)
         self.assertIn("implementation → codex:gpt-6-luna", text)
-        self.assertIn("research → antigravity:gemini-3.8-flash", text)
+        self.assertIn("research → antigravity:gemini-4-hydrogen", text)
         self.assertIn("Announcement: Role: planner", text)
         self.assertLessEqual(len(text.splitlines()), 40)
 

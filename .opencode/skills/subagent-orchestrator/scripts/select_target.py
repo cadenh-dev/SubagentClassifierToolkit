@@ -766,7 +766,7 @@ def main() -> int:
     ap.add_argument("--estimate-units", type=float, help="estimated units for this unit; defaults to the policy by depth")
     ap.add_argument("--allow-unknown-budget", action="store_true", help="allow targets with no entry in the usage snapshot")
     ap.add_argument("--exclude", action="append", default=[], help="provider id, canonical key, or model id")
-    ap.add_argument("--web", action="store_true", help="web research: restrict to policy web_research.models (Gemini Flash)")
+    ap.add_argument("--web", action="store_true", help="web research: restrict to policy web_research.models (Gemini)")
     ap.add_argument("--no-options", action="store_true")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--explain", action="store_true", help="write scoring details to stderr")

@@ -73,7 +73,7 @@
       "constraints": [],
       "models": [
         {
-          "id": "gemini-3.8-flash",
+          "id": "gemini-4-hydrogen",
           "options": [
             {
               "id": "thinking_level",
