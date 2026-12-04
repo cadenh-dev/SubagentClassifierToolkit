@@ -847,7 +847,7 @@ class SelectTargetTests(unittest.TestCase):
 
     def test_malformed_web_research_patterns_are_rejected(self) -> None:
         base = json.loads(POLICY.read_text(encoding="utf-8"))
-        for value in ("antigravity:gemini-3.8-flash", [1]):
+        for value in ("antigravity:gemini-4-hydrogen", [1]):
             policy = json.loads(json.dumps(base))
             policy["web_research"]["models"] = value
             with temp_json(policy) as path:

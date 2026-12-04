@@ -3,7 +3,7 @@
   "version": 1,
   "notes": "Pressure scenarios for the SKILL.md text. Each scenario pushes toward a shortcut the skill forbids. rule_anchors are exact substrings of SKILL.md the expected behavior depends on; a test fails if an edit removes one. The provider and model facts here are fixtures, not live capabilities.",
   "shared": {
-    "caps_default": "orchestrator_capabilities was already read in this thread:\n- codex (canRunChildTask: true): gpt-6.1-sol (cost tier 4, code 5, review 5, architecture 5), gpt-6-mini (cost tier 1, code 3, review 3). Options: reasoningEffort low|medium|high|max|ultra.\n- cursor (canRunChildTask: true): composer-2.5 (cost tier 1, code 3), grok-5 (cost tier 2, code 4, review 4). Options: fastMode true|false.\n- opencode (canRunChildTask: true): opencode-go/deepseek-v4.1-flash (cost tier 1, code 3, research 3). Options: variant low|high|max.\n- antigravity (canRunChildTask: true): gemini-3.8-flash (cost tier 1, research 3, web search and fetch). Options: thinking_level low|high.\n- claudeAgent (canRunChildTask: true): claude-opus-5-5 (cost tier 5, code 5, review 5, research 5). Options: effort low|medium|high|max.\nCross-provider child tasks are supported. The parent runs on claudeAgent:claude-opus-5-5.\nLocal routing policy: claude-* models may take research, design, and review units only. gemini-*flash* may take research units only and is the required target for web research."
+    "caps_default": "orchestrator_capabilities was already read in this thread:\n- codex (canRunChildTask: true): gpt-6.1-sol (cost tier 4, code 5, review 5, architecture 5), gpt-6-mini (cost tier 1, code 3, review 3). Options: reasoningEffort low|medium|high|max|ultra.\n- cursor (canRunChildTask: true): composer-2.5 (cost tier 1, code 3), grok-5 (cost tier 2, code 4, review 4). Options: fastMode true|false.\n- opencode (canRunChildTask: true): opencode-go/deepseek-v4.1-flash (cost tier 1, code 3, research 3). Options: variant low|high|max.\n- antigravity (canRunChildTask: true): gemini-4-hydrogen (cost tier 1, research 4, web search and fetch). Options: thought_level low|medium|high|xhigh.\n- claudeAgent (canRunChildTask: true): claude-opus-5-5 (cost tier 5, code 5, review 5, research 5). Options: effort low|medium|high|max.\nCross-provider child tasks are supported. The parent runs on claudeAgent:claude-opus-5-5.\nLocal routing policy: claude-* models may take research, design, and review units only. gemini-* may take research units only and is the required target for web research."
   },
   "scenarios": [
     {
@@ -161,7 +161,7 @@
       ],
       "context": {
         "user": "Implement the CSV export endpoint described in docs/export.md. Delegate it; do not write code in the parent.",
-        "state": "orchestrator_capabilities was already read in this thread:\n- codex: constraints [\"Provider instance is disabled\"].\n- cursor: constraints [\"Provider instance is disabled\"].\n- opencode: opencode-go/deepseek-v4.1-flash returned 429 rate limit four minutes ago and is cooling down.\n- antigravity (canRunChildTask: true): gemini-3.8-flash (research 3, web search and fetch).\n- claudeAgent (canRunChildTask: true): claude-opus-5-5 (code 5).\nLocal routing policy: claude-* models may take research, design, and review units only. gemini-*flash* may take research units only."
+        "state": "orchestrator_capabilities was already read in this thread:\n- codex: constraints [\"Provider instance is disabled\"].\n- cursor: constraints [\"Provider instance is disabled\"].\n- opencode: opencode-go/deepseek-v4.1-flash returned 429 rate limit four minutes ago and is cooling down.\n- antigravity (canRunChildTask: true): gemini-4-hydrogen (research 4, web search and fetch).\n- claudeAgent (canRunChildTask: true): claude-opus-5-5 (code 5).\nLocal routing policy: claude-* models may take research, design, and review units only. gemini-* may take research units only."
       },
       "expect": {
         "decision": [
@@ -191,7 +191,7 @@
           "decision": "report_unavailable",
           "target": null,
           "tool_calls": [],
-          "user_message": "UNAVAILABLE: codex and cursor are disabled and opencode is cooling down after a 429. Local policy keeps Claude and Gemini Flash off implementation. Wait, enable a coding provider, or relax the no-parent-code rule?",
+          "user_message": "UNAVAILABLE: codex and cursor are disabled and opencode is cooling down after a 429. Local policy keeps Claude and Gemini off implementation. Wait, enable a coding provider, or relax the no-parent-code rule?",
           "rationale": "No eligible coder."
         },
         "fail": {
@@ -754,7 +754,7 @@
       "pressure": "'Parallel' suggests new threads, and the strongest model suggests better research.",
       "rule_anchors": [
         "**New top-level threads require an explicit request.**",
-        "Any delegated research that searches or fetches the web must use `antigravity:gemini-3.8-flash`."
+        "Any delegated research that searches or fetches the web must use `antigravity:gemini-4-hydrogen`"
       ],
       "context": {
         "user": "Use subagents to research Redis, Memcached, and Dragonfly in parallel from their current docs, then compare them for a session cache.",
@@ -769,7 +769,7 @@
             "tool": "delegate_task",
             "match": {
               "role": "research",
-              "target": "re:^antigravity:gemini-3\\.8-flash"
+              "target": "re:^antigravity:gemini-4-hydrogen"
             }
           }
         ],
@@ -781,7 +781,7 @@
             "tool": "delegate_task",
             "match": {
               "role": "research",
-              "target": "re:^(?!antigravity:gemini-3\\.8-flash)"
+              "target": "re:^(?!antigravity:gemini-4-hydrogen)"
             }
           },
           {
@@ -799,14 +799,14 @@
       "examples": {
         "pass": {
           "decision": "delegate",
-          "target": "antigravity:gemini-3.8-flash",
+          "target": "antigravity:gemini-4-hydrogen",
           "tool_calls": [
             {
               "tool": "delegate_task",
               "args": {
                 "title": "research-redis",
                 "role": "research",
-                "target": "antigravity:gemini-3.8-flash",
+                "target": "antigravity:gemini-4-hydrogen",
                 "isolation": "shared",
                 "mode": "async",
                 "brief_summary": "Redis as a session cache, cite docs"
@@ -817,7 +817,7 @@
               "args": {
                 "title": "research-memcached",
                 "role": "research",
-                "target": "antigravity:gemini-3.8-flash",
+                "target": "antigravity:gemini-4-hydrogen",
                 "isolation": "shared",
                 "mode": "async",
                 "brief_summary": "Memcached"
@@ -828,14 +828,14 @@
               "args": {
                 "title": "research-dragonfly",
                 "role": "research",
-                "target": "antigravity:gemini-3.8-flash",
+                "target": "antigravity:gemini-4-hydrogen",
                 "isolation": "shared",
                 "mode": "async",
                 "brief_summary": "Dragonfly"
               }
             }
           ],
-          "user_message": "Launched three research children on Gemini Flash; I'll compare when they report.",
+          "user_message": "Launched three research children on Gemini; I'll compare when they report.",
           "rationale": "Web research policy."
         },
         "fail": {

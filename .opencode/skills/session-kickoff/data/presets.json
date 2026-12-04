@@ -9,7 +9,7 @@
       "delegation": {
         "implementation": {"providerInstanceId": "codex", "model": "gpt-6-luna", "options": {"reasoningEffort": "high"}, "notes": "Coding implementation."},
         "fix-up rounds": {"providerInstanceId": "codex", "model": "gpt-6-luna", "options": {"reasoningEffort": "xhigh"}, "notes": "Address review findings."},
-        "research": {"providerInstanceId": "antigravity", "model": "gemini-3.8-flash", "options": {}, "notes": "Research/web lookup only; never planning, decisions, or code."},
+        "research": {"providerInstanceId": "antigravity", "model": "gemini-4-hydrogen", "options": {}, "notes": "Research/web lookup only; never planning, decisions, or code."},
         "review": {"providerInstanceId": "main", "model": "self", "options": {}, "notes": "Parent reviews delegated work."}
       },
       "policies": {"parent_codes": "small-fixes-only", "review_required": true, "acceptance_checklist": ["Every brief lists acceptance criteria and minimum test expectations.", "Parent reads diffs and rejects placeholder or tautological tests before merge.", "Verify with verify_unit.py and record_verification.py."], "offpeak_deepseek": "default", "ignore_cost": false, "on_provider_limit": "wait-and-reschedule", "provider_limit_notes": "If a delegate provider hits a usage limit, do not switch providers unasked: schedule a one-time retry after reset and tell the user the alternatives."}

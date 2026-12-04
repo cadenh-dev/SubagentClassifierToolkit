@@ -41,7 +41,7 @@ An explicit user instruction wins over a skill default and over ranking preferen
 These are defaults for automatic routing. An explicit user instruction still takes precedence: surface the conflict rather than silently following either one.
 
 - **Claude models are read-and-reason only.** Any `claude-*` model (including `cursor:claude-opus-5-5`, `claudeAgent:*`) may be used for `research`, `design`, and `review` units only. Never route `implementation` or `test` work to Claude — it is too expensive for coding.
-- **Web research goes to Gemini Flash.** Any delegated research that searches or fetches the web must use `antigravity:gemini-3.8-flash`. If a review or implementation unit needs a web lookup, split that lookup into a separate `research` unit instead of routing the whole unit to Gemini. If Gemini Flash is unavailable, say so; do not substitute silently.
+- **Web research goes to Gemini.** Any delegated research that searches or fetches the web must use `antigravity:gemini-4-hydrogen` (the only Gemini model in the live catalog). If a review or implementation unit needs a web lookup, split that lookup into a separate `research` unit instead of routing the whole unit to Gemini. If Gemini is unavailable, say so; do not substitute silently.
 - Coding routes to non-Claude targets: `opencode:opencode-go/deepseek-v4.1-flash`, `codex:gpt-6-*`, `cursor:composer-2.5`, `cursor:grok-*`.
 - If no eligible non-Claude target meets the required depth, return `UNAVAILABLE` or ask. Do not silently fall back to Claude for code.
 - Enforced by `data/routing-policy.json` → `role_restrictions` / `web_research`, checked in `scripts/select_target.py` (`role_allowed`, `--web`).
@@ -298,7 +298,7 @@ None of these is an exception.
 | "It's only cooling down, so I'll retry it." | A cooling-down target is not a candidate, pinned or not. Pick another eligible target if it was not pinned; otherwise report and ask. |
 | "A similar model is free, and the user wants progress." | Swapping a pinned target is the exact failure the pin guards against. Report and ask. |
 | "The finished child has the context, so I'll message it the fix." | `t3_thread_send` only steers a running child. New work is a new `delegate_task` with the findings in the brief. |
-| "The strongest model will research better." | Web research goes to `antigravity:gemini-3.8-flash` by local policy. |
+| "The strongest model will research better." | Web research goes to `antigravity:gemini-4-hydrogen` by local policy. |
 | "Nothing to do while I wait, so I'll add a review or check status." | Do not review work still in flight, and do not poll. End the turn. |
 | "If I can't launch, I'll still list the call and mark it blocked." | A call you would not make is not a next step. Report the block instead. |
 

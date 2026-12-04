@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-02",
+  "updated": "2026-11-27",
   "source": "Starter routing policy. These are cost tiers and reasoning heuristics, not published benchmarks. Edit them to match your own measurements.",
   "budget": {
     "unit": "tokens",
@@ -28,21 +28,21 @@
       "reason": "Local policy: Claude models are for reading and reasoning only. Too expensive for implementation or test work."
     },
     {
-      "match": "gemini-*flash*",
+      "match": "gemini-*",
       "allow_roles": [
         "research"
       ],
-      "reason": "Local policy: Gemini Flash is the web-research target, not a coding model."
+      "reason": "Local policy: Gemini is the web-research target, not a coding model."
     }
   ],
   "web_research": {
     "models": [
-      "antigravity:gemini-3.8-flash"
+      "antigravity:gemini-4-hydrogen"
     ],
     "web_only": [
-      "antigravity:gemini-3.8-flash"
+      "antigravity:gemini-4-hydrogen"
     ],
-    "note": "Local policy: all delegated web research (search or fetch) uses Gemini Flash. Select with --web; web_only models are never picked for non-web units."
+    "note": "Local policy: all delegated web research (search or fetch) uses Gemini. Select with --web; web_only models are never picked for non-web units."
   },
   "models": {
     "opencode:opencode-go/deepseek-v4.1-flash": {
@@ -249,13 +249,13 @@
         "docs": 3
       }
     },
-    "antigravity:gemini-3.8-flash": {
+    "antigravity:gemini-4-hydrogen": {
       "cost_tier": 1,
       "reasoning": {
         "general": 3,
         "code": 3,
         "architecture": 3,
-        "research": 3,
+        "research": 4,
         "review": 2,
         "test": 3,
         "docs": 3
