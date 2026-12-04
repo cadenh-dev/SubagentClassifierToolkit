@@ -199,7 +199,7 @@ Canonical form:
 Examples:
 
 ```text
-opencode:opencode-go/deepseek-v4.1-flash#variant=max
+opencode:opencode/deepseek-v4.1-flash-free#variant=max
 codex:gpt-6.1-sol#reasoningEffort=high,serviceTier=default
 cursor:grok-4.7#reasoning_effort=high,contextWindow=500k,fastMode=false
 ```

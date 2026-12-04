@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-02",
+  "updated": "2026-12-03",
   "source": "Starter routing policy. These are cost tiers and reasoning heuristics, not published benchmarks. Edit them to match your own measurements.",
   "budget": {
     "unit": "tokens",
@@ -19,33 +19,54 @@
   },
   "role_restrictions": [
     {
-      "match": "claude-*",
+      "match": "claude-opus-*",
       "allow_roles": [
         "research",
         "design",
         "review"
       ],
-      "reason": "Local policy: Claude models are for reading and reasoning only. Too expensive for implementation or test work."
+      "reason": "Local policy: Opus orchestrates, refines designs, resolves contracts and signs off architecture. It never builds or tests."
     },
     {
-      "match": "gemini-*flash*",
+      "match": "claude-sonnet-*",
       "allow_roles": [
-        "research"
+        "research",
+        "design",
+        "review",
+        "implementation",
+        "test"
       ],
-      "reason": "Local policy: Gemini Flash is the web-research target, not a coding model."
+      "reason": "Local policy: Sonnet is the code and contract reviewer. It builds only as pinned overflow (Cursor or Codex rate-limited) or as the escalation fixer. Never pick it for code by default."
+    },
+    {
+      "match": "claude-haiku-*",
+      "allow_roles": [
+        "research",
+        "review",
+        "test"
+      ],
+      "reason": "Local policy: Haiku (Kiro) runs mechanical QA checks, writes tests and does repo hygiene. No implementation."
+    },
+    {
+      "match": "claude-fable-*",
+      "allow_roles": [
+        "research",
+        "design",
+        "review"
+      ],
+      "reason": "Local policy: other Claude models are for reading and reasoning only."
     }
   ],
   "web_research": {
     "models": [
-      "antigravity:gemini-3.8-flash"
+      "antigravity:gemini-4-hydrogen"
     ],
-    "web_only": [
-      "antigravity:gemini-3.8-flash"
-    ],
-    "note": "Local policy: all delegated web research (search or fetch) uses Gemini Flash. Select with --web; web_only models are never picked for non-web units."
+    "web_only": [],
+    "note": "Local policy: delegated web research (search or fetch) uses Antigravity Gemini 4 Hydrogen. Hydrogen also builds frontend, multimodal and narrative work, so it is not web-only. gemini-3.8-flash is no longer offered."
   },
   "models": {
     "opencode:opencode-go/deepseek-v4.1-flash": {
+      "note": "Stale id: not offered on this machine (checked 2026-12-03). Live ids are opencode:opencode/deepseek-v4.1-flash-free and cursor:deepseek-v41-flash-1017. Kept only so older capability snapshots and the selector test fixture still score.",
       "cost_tier": 1,
       "reasoning": {
         "general": 3,
@@ -66,6 +87,102 @@
         "research": 3,
         "review": 2,
         "test": 3,
+        "docs": 3
+      }
+    },
+    "codex:gpt-6.2-sol": {
+      "cost_tier": 4,
+      "reasoning": {
+        "general": 5,
+        "code": 5,
+        "architecture": 5,
+        "research": 4,
+        "review": 5,
+        "test": 4,
+        "docs": 4
+      }
+    },
+    "codex:gpt-6.2-astra": {
+      "cost_tier": 3,
+      "reasoning": {
+        "general": 4,
+        "code": 4,
+        "architecture": 4,
+        "research": 4,
+        "review": 4,
+        "test": 4,
+        "docs": 4
+      }
+    },
+    "cursor:deepseek-v41-flash-1017": {
+      "cost_tier": 2,
+      "reasoning": {
+        "general": 3,
+        "code": 3,
+        "architecture": 2,
+        "research": 3,
+        "review": 2,
+        "test": 3,
+        "docs": 3
+      }
+    },
+    "cursor:glm-5p3": {
+      "cost_tier": 2,
+      "reasoning": {
+        "general": 3,
+        "code": 3,
+        "architecture": 3,
+        "research": 3,
+        "review": 3,
+        "test": 3,
+        "docs": 3
+      }
+    },
+    "cursor:glm-5p3-flash": {
+      "cost_tier": 1,
+      "reasoning": {
+        "general": 2,
+        "code": 2,
+        "architecture": 1,
+        "research": 2,
+        "review": 2,
+        "test": 2,
+        "docs": 2
+      }
+    },
+    "opencode:opencode/mistral-large-4": {
+      "cost_tier": 2,
+      "reasoning": {
+        "general": 4,
+        "code": 3,
+        "architecture": 3,
+        "research": 4,
+        "review": 3,
+        "test": 3,
+        "docs": 4
+      }
+    },
+    "antigravity:gemini-4-hydrogen": {
+      "cost_tier": 3,
+      "reasoning": {
+        "general": 4,
+        "code": 4,
+        "architecture": 4,
+        "research": 4,
+        "review": 3,
+        "test": 3,
+        "docs": 4
+      }
+    },
+    "acpRegistry_kiro_cli:default": {
+      "cost_tier": 1,
+      "reasoning": {
+        "general": 2,
+        "code": 2,
+        "architecture": 1,
+        "research": 2,
+        "review": 2,
+        "test": 2,
         "docs": 3
       }
     },
@@ -245,18 +362,6 @@
         "architecture": 3,
         "research": 3,
         "review": 3,
-        "test": 3,
-        "docs": 3
-      }
-    },
-    "antigravity:gemini-3.8-flash": {
-      "cost_tier": 1,
-      "reasoning": {
-        "general": 3,
-        "code": 3,
-        "architecture": 3,
-        "research": 3,
-        "review": 2,
         "test": 3,
         "docs": 3
       }
